@@ -1,0 +1,54 @@
+<% content_for :title, "EmailForge Builder" %>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200 p-8 sm:p-12 text-center">
+    <div class="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center mx-auto mb-6">
+      <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+      </svg>
+    </div>
+
+    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Welcome to EmailForge</h1>
+    
+    <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+      The email builder is coming soon! We're working hard to bring you a powerful, intuitive tool to create beautiful marketing emails without any coding.
+    </p>
+
+    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-8 max-w-2xl mx-auto text-left">
+      <h2 class="text-lg font-semibold text-gray-900 mb-4">What to expect:</h2>
+      <ul class="space-y-3">
+        <li class="flex items-start gap-3">
+          <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span class="text-gray-700"><strong>Drag-and-drop editor</strong> with image, text, and button blocks</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span class="text-gray-700"><strong>Live preview</strong> on desktop, tablet, and mobile</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span class="text-gray-700"><strong>Save and reuse</strong> your email designs</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span class="text-gray-700"><strong>Download HTML</strong> to use with any email service</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <%= link_to "Back to Home", root_path, class: "inline-flex items-center justify-center px-6 py-3 rounded-lg border border-gray-300 text-gray-900 font-semibold hover:bg-gray-50 transition-colors" %>
+      <a href="https://github.com" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-gray-900 text-white font-semibold hover:bg-gray-800 transition-colors">
+        Follow Development
+      </a>
+    </div>
+  </div>
+</div>
