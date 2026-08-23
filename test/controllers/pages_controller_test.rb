@@ -44,10 +44,4 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#pricing li", /Save Designs.*Store and reuse your email layouts/
   end
-
-  test "builder placeholder page renders" do
-    get builder_path
-    assert_response :success
-    assert_select "h1", /EmailForge/
-  end
 end

@@ -1,0 +1,54 @@
+<% content_for :title, "Builder – EmailForge" %>
+
+<div class="flex h-full flex-col" data-controller="editor">
+
+  <!-- Sub-header: document identity + autosave status -->
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white px-4 py-3 sm:px-8">
+    <div class="flex items-center gap-3 min-w-0">
+      <h1 class="truncate text-base font-semibold text-gray-900" data-editor-target="docTitle">Untitled Email</h1>
+      <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-500" data-editor-target="blockCount">0 blocks</span>
+    </div>
+    <p class="text-xs text-gray-500" data-editor-target="autosaveStatus" role="status" aria-live="polite">Not saved yet</p>
+  </div>
+
+  <!-- Canvas -->
+  <div class="min-h-0 flex-1 overflow-y-auto bg-gray-100 px-4 py-8 sm:px-8">
+    <div class="mx-auto w-full max-w-[600px]">
+      <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <!-- Empty state / next-action prompt for a brand new document -->
+        <div data-editor-target="emptyState" class="rounded-lg border-2 border-dashed border-gray-200 px-6 py-16 text-center">
+          <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+          </div>
+          <h2 class="text-lg font-semibold text-gray-900">Start building your email</h2>
+          <p class="mx-auto mt-1 max-w-sm text-sm text-gray-600">
+            This is your blank canvas. Soon you'll be able to add image, text, and button blocks here — for now, your empty design is created and saved automatically.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Draft recovery dialog -->
+  <div data-editor-target="recoveryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+       role="dialog" aria-modal="true" aria-labelledby="recovery-title" aria-describedby="recovery-description">
+    <div class="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+      <h2 id="recovery-title" class="text-lg font-semibold text-gray-900">Welcome back</h2>
+      <p id="recovery-description" class="mt-2 text-sm text-gray-600">
+        We found a design in progress that wasn't saved yet. Would you like to keep working on it, or start a new email?
+      </p>
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" data-action="click->editor#startNewDesign"
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+          Start new design
+        </button>
+        <button type="button" data-action="click->editor#continueDraft" data-editor-target="continueButton"
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          Continue draft
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html class="h-full">
+  <head>
+    <title><%= content_for(:title) || "EmailForge" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Build a marketing email from blocks, preview it, and save your work.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="EmailForge">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="h-full bg-gray-50 text-gray-900">
+    <div class="flex h-full flex-col">
+      <!-- App bar -->
+      <header class="shrink-0 border-b border-gray-200 bg-white">
+        <div class="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
+          <div class="flex items-center gap-6">
+            <%= link_to root_path, class: "flex items-center gap-2 font-bold text-gray-900 hover:text-gray-700 transition-colors" do %>
+              <div class="w-7 h-7 bg-gradient-to-br from-blue-600 to-blue-700 rounded-md flex items-center justify-center">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <span>EmailForge</span>
+            <% end %>
+
+            <nav class="hidden sm:flex items-center gap-1" aria-label="Application">
+              <%= link_to "Builder", builder_path,
+                    class: "px-3 py-1.5 rounded-md text-sm font-medium transition-colors #{current_page?(builder_path) ? "bg-blue-50 text-blue-700" : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"}",
+                    "aria-current": (current_page?(builder_path) ? "page" : nil) %>
+              <%= link_to "Saved Designs", designs_path,
+                    class: "px-3 py-1.5 rounded-md text-sm font-medium transition-colors #{current_page?(designs_path) ? "bg-blue-50 text-blue-700" : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"}",
+                    "aria-current": (current_page?(designs_path) ? "page" : nil) %>
+            </nav>
+          </div>
+
+          <%= link_to "Back to site", root_path, class: "text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors" %>
+        </div>
+      </header>
+
+      <% if flash.any? %>
+        <div class="px-4 sm:px-6 pt-4">
+          <% flash.each do |key, value| %>
+            <div class="<%= key == :notice ? "bg-green-50 border border-green-200 text-green-800" : "bg-red-50 border border-red-200 text-red-800" %> px-4 py-3 rounded-lg text-sm">
+              <%= value %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- Workspace -->
+      <main class="min-h-0 flex-1">
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>
