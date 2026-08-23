@@ -1,0 +1,370 @@
+<% content_for :title, "EmailForge - No-Code Marketing Email Builder" %>
+<% content_for :description, "Create beautiful marketing emails without coding. Perfect for small businesses and solo marketers." %>
+
+<!-- Hero Section -->
+<section class="bg-gradient-to-b from-blue-50 to-white py-20 sm:py-28">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl">
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+        Create Beautiful Marketing Emails,<br><span class="text-blue-600">No Coding Required</span>
+      </h1>
+      <p class="text-xl text-gray-600 mb-8">
+        EmailForge is the no-code email builder designed for small business owners and solo marketers. Build professional, responsive marketing emails in minutes—no technical skills needed.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4">
+        <%= link_to "Start Building Free", builder_path, class: "inline-flex items-center justify-center px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold text-lg hover:bg-blue-700 transition-colors" %>
+        <a href="#features" class="inline-flex items-center justify-center px-6 py-3 rounded-lg border border-gray-300 text-gray-900 font-semibold hover:bg-gray-50 transition-colors">
+          Learn More
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="workflow" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">How EmailForge Works</h2>
+      <p class="text-xl text-gray-600">From choosing blocks to downloading your email—all in one intuitive workflow.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-8 items-center">
+      <!-- Step 1: Choose Blocks -->
+      <div class="flex flex-col items-center">
+        <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">1. Choose Blocks</h3>
+        <p class="text-gray-600 text-center text-sm">Select from pre-designed image, text, and button blocks to build your email layout.</p>
+      </div>
+
+      <div class="flex justify-center">
+        <svg class="w-8 h-8 text-gray-300 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </div>
+
+      <!-- Step 2: Edit Content -->
+      <div class="flex flex-col items-center">
+        <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">2. Edit Content</h3>
+        <p class="text-gray-600 text-center text-sm">Customize text, upload images, and adjust styling with an intuitive visual editor.</p>
+      </div>
+
+      <div class="flex justify-center">
+        <svg class="w-8 h-8 text-gray-300 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </div>
+
+      <!-- Step 3: Preview -->
+      <div class="flex flex-col items-center">
+        <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">3. Preview</h3>
+        <p class="text-gray-600 text-center text-sm">See how your email looks on desktop, tablet, and mobile devices in real-time.</p>
+      </div>
+
+      <div class="flex justify-center">
+        <svg class="w-8 h-8 text-gray-300 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </div>
+
+      <!-- Step 4: Save & Download -->
+      <div class="flex flex-col items-center">
+        <div class="w-16 h-16 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">4. Save & Download</h3>
+        <p class="text-gray-600 text-center text-sm">Save your design for reuse and download clean HTML to use in any email service.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Building Blocks Section -->
+<section id="features" class="py-20 sm:py-28 bg-gray-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Powerful Building Blocks</h2>
+      <p class="text-xl text-gray-600">Everything you need to create professional marketing emails.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Image Block -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+        <div class="h-48 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+          <div class="w-full h-full flex items-center justify-center bg-white">
+            <div class="text-center">
+              <svg class="w-12 h-12 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              <p class="text-sm text-gray-500">Product Image</p>
+            </div>
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Image Block</h3>
+          <p class="text-gray-600">Upload and insert images into your email. Perfect for product photos, logos, and promotional graphics. Images automatically scale to look great on all screen sizes.</p>
+        </div>
+      </div>
+
+      <!-- Text Block -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+        <div class="h-48 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+          <div class="w-full h-full flex items-center justify-center bg-white">
+            <div class="space-y-2 w-4/5">
+              <div class="h-2 bg-gray-300 rounded w-full"></div>
+              <div class="h-2 bg-gray-300 rounded w-5/6"></div>
+              <div class="h-2 bg-gray-300 rounded w-4/5"></div>
+              <div class="h-2 bg-gray-300 rounded w-3/4"></div>
+            </div>
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Text Block</h3>
+          <p class="text-gray-600">Write compelling copy with full formatting control. Add headlines, body text, and calls-to-action with support for different font sizes, weights, and alignment.</p>
+        </div>
+      </div>
+
+      <!-- Button Block -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+        <div class="h-48 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+          <div class="w-full h-full flex items-center justify-center bg-white">
+            <button class="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold">Click Here</button>
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Button Block</h3>
+          <p class="text-gray-600">Add clickable buttons to drive action. Customize button text, color, and link destination. Perfect for sign-ups, purchases, and engagement.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Device Preview Section -->
+<section id="device-preview" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <!-- Left: Content -->
+      <div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">Preview on Every Device</h2>
+        <p class="text-lg text-gray-600 mb-6">
+          Emails look different on desktop, tablet, and mobile. EmailForge lets you preview your designs on all devices before you send. See exactly how your email will appear to every recipient.
+        </p>
+        <ul class="space-y-3">
+          <li class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="text-gray-700"><strong>Desktop Preview</strong> - See your email on large screens</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="text-gray-700"><strong>Tablet Preview</strong> - Check mid-size screen layouts</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="text-gray-700"><strong>Mobile Preview</strong> - Test how your email looks on phones</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Right: Device Mockups -->
+      <div class="flex justify-center items-center gap-4">
+        <!-- Desktop Mockup -->
+        <div class="hidden md:flex flex-col items-center">
+          <div class="w-32 h-24 bg-gray-900 rounded-lg border-8 border-gray-800 shadow-lg">
+            <div class="w-full h-full bg-white p-2 flex flex-col justify-center items-center text-xs text-gray-400">
+              <div class="w-full h-1 bg-gray-300 mb-1"></div>
+              <div class="w-5/6 h-1 bg-gray-300 mb-1"></div>
+              <div class="w-4/5 h-1 bg-gray-300 mb-2"></div>
+              <div class="px-3 py-1 bg-blue-600 text-white rounded text-xs">View</div>
+            </div>
+          </div>
+          <p class="text-xs text-gray-600 mt-2 font-medium">Desktop</p>
+        </div>
+
+        <!-- Tablet Mockup -->
+        <div class="flex flex-col items-center">
+          <div class="w-24 h-32 bg-gray-900 rounded border-4 border-gray-800 shadow-lg">
+            <div class="w-full h-full bg-white p-2 flex flex-col justify-center items-center text-xs text-gray-400">
+              <div class="w-4/5 h-0.5 bg-gray-300 mb-1"></div>
+              <div class="w-3/4 h-0.5 bg-gray-300 mb-1"></div>
+              <div class="w-4/5 h-0.5 bg-gray-300 mb-2"></div>
+              <div class="px-2 py-0.5 bg-blue-600 text-white rounded text-xs">View</div>
+            </div>
+          </div>
+          <p class="text-xs text-gray-600 mt-2 font-medium">Tablet</p>
+        </div>
+
+        <!-- Mobile Mockup -->
+        <div class="flex flex-col items-center">
+          <div class="w-20 h-32 bg-black rounded-2xl border-4 border-gray-800 shadow-lg p-1">
+            <div class="w-full h-full bg-white rounded-lg flex flex-col justify-center items-center text-xs text-gray-400">
+              <div class="w-4/5 h-0.5 bg-gray-300 mb-0.5"></div>
+              <div class="w-3/5 h-0.5 bg-gray-300 mb-0.5"></div>
+              <div class="w-4/5 h-0.5 bg-gray-300 mb-1"></div>
+              <div class="px-2 py-0.5 bg-blue-600 text-white rounded text-xs">View</div>
+            </div>
+          </div>
+          <p class="text-xs text-gray-600 mt-2 font-medium">Mobile</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Save & Reuse Section -->
+<section id="save-designs" class="py-20 sm:py-28 bg-blue-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <!-- Left: Mockup -->
+      <div class="order-2 lg:order-1 flex justify-center">
+        <div class="space-y-3 w-full max-w-sm">
+          <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-blue-600">
+            <div class="flex justify-between items-center mb-2">
+              <p class="font-semibold text-gray-900 text-sm">Summer Sale Email</p>
+              <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M5 9a2 2 0 104 0A2 2 0 005 9z"></path>
+              </svg>
+            </div>
+            <p class="text-xs text-gray-600">Created 2 days ago</p>
+          </div>
+          <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-300">
+            <div class="flex justify-between items-center mb-2">
+              <p class="font-semibold text-gray-900 text-sm">Black Friday Blast</p>
+              <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M5 9a2 2 0 104 0A2 2 0 005 9z"></path>
+              </svg>
+            </div>
+            <p class="text-xs text-gray-600">Created 1 week ago</p>
+          </div>
+          <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-300">
+            <div class="flex justify-between items-center mb-2">
+              <p class="font-semibold text-gray-900 text-sm">Newsletter Template</p>
+              <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M5 9a2 2 0 104 0A2 2 0 005 9z"></path>
+              </svg>
+            </div>
+            <p class="text-xs text-gray-600">Created 2 weeks ago</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Content -->
+      <div class="order-1 lg:order-2">
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">Save Your Designs</h2>
+        <p class="text-lg text-gray-600 mb-6">
+          Don't start from scratch every time. Save your email designs and reuse them for future campaigns. EmailForge stores all your designs so you can launch campaigns faster and stay consistent across your marketing.
+        </p>
+        <ul class="space-y-3">
+          <li class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+            </svg>
+            <span class="text-gray-700"><strong>Auto-Save</strong> - Your work is always backed up</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+            </svg>
+            <span class="text-gray-700"><strong>Easy Access</strong> - Find your designs in seconds</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+            <span class="text-gray-700"><strong>Duplicate & Modify</strong> - Reuse and customize saved designs</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing / Early Access Section -->
+<section id="pricing" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Simple Pricing</h2>
+      <p class="text-xl text-gray-600">Start free, upgrade if you need more.</p>
+    </div>
+
+    <div class="max-w-2xl mx-auto">
+      <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl border-2 border-blue-200 p-8 sm:p-12 shadow-lg">
+        <div class="text-center">
+          <div class="inline-block bg-blue-600 text-white px-4 py-1 rounded-full text-sm font-semibold mb-4">
+            Early Access Offer
+          </div>
+          <h3 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">Free</h3>
+          <p class="text-4xl sm:text-5xl font-bold text-blue-600 mb-6">$0</p>
+          <p class="text-lg text-gray-700 mb-8">Everything you need to get started</p>
+
+          <ul class="space-y-4 mb-8 text-left">
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span class="text-gray-900 font-medium">Email Builder - Create emails from pre-designed blocks</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span class="text-gray-900 font-medium">Live Preview - Desktop, tablet, and mobile views</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span class="text-gray-900 font-medium">Save Designs - Store and reuse your email layouts</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span class="text-gray-900 font-medium">HTML Download - Export clean code for any email service</span>
+            </li>
+          </ul>
+
+          <div class="bg-blue-100 border border-blue-300 rounded-lg p-4 mb-8 text-center">
+            <p class="text-sm text-gray-900">
+              <strong>No credit card required.</strong> Start building immediately. We'll notify you with advance notice if pricing changes in the future.
+            </p>
+          </div>
+
+          <%= link_to "Start Building Free", builder_path, class: "block w-full px-6 py-4 rounded-lg bg-blue-600 text-white font-bold text-lg hover:bg-blue-700 transition-colors text-center" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA Section -->
+<section class="py-20 sm:py-28 bg-gradient-to-r from-blue-600 to-blue-700">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h2 class="text-3xl sm:text-4xl font-bold text-white mb-6">Ready to Build Beautiful Emails?</h2>
+    <p class="text-xl text-blue-100 mb-8">Create your first marketing email in minutes—no design skills or coding required.</p>
+    <%= link_to "Start Building Now", builder_path, class: "inline-flex items-center justify-center px-8 py-4 rounded-lg bg-white text-blue-600 font-bold text-lg hover:bg-gray-100 transition-colors" %>
+  </div>
+</section>
