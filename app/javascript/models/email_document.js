@@ -79,12 +79,13 @@ export function createBlock(type) {
 
 // Appends a new block of the given type to the document and re-derives
 // each block's positional `order` so the array index and `order` never
-// drift apart.
+// drift apart. Returns the newly created block alongside the document so
+// callers can update selection without re-deriving it.
 export function addBlock(doc, type) {
   const block = createBlock(type)
   doc.blocks = reindex([ ...doc.blocks, block ])
   touch(doc)
-  return doc
+  return block
 }
 
 // Removes a block by its stable id and re-derives ordering for the rest.
@@ -94,12 +95,47 @@ export function removeBlock(doc, blockId) {
   return doc
 }
 
+// Moves a block earlier (-1) or later (+1) in the document order. No-ops
+// (returns false) if the block is missing or already at that edge, so
+// callers can skip re-rendering/persisting when nothing actually changed.
+export function moveBlock(doc, blockId, offset) {
+  const blocks = doc.blocks
+  const index = blocks.findIndex((block) => block.id === blockId)
+  if (index === -1) return false
+
+  const targetIndex = index + offset
+  if (targetIndex < 0 || targetIndex >= blocks.length) return false
+
+  const next = [ ...blocks ]
+  const [moved] = next.splice(index, 1)
+  next.splice(targetIndex, 0, moved)
+
+  doc.blocks = reindex(next)
+  touch(doc)
+  return true
+}
+
 function reindex(blocks) {
   return blocks.map((block, index) => ({ ...block, order: index }))
 }
 
 function touch(doc) {
   doc.metadata.updatedAt = new Date().toISOString()
+}
+
+// Short, human-readable summary of a block's current content, used by the
+// canvas to render a lightweight preview without any content-editing UI.
+export function describeBlock(block) {
+  switch (block.type) {
+    case "image":
+      return block.props.alt || "Image placeholder"
+    case "text":
+      return block.props.content || ""
+    case "button":
+      return block.props.label || "Button"
+    default:
+      return ""
+  }
 }
 
 // Minimal structural validation used before trusting a document recovered
