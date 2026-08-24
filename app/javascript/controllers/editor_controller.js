@@ -5,17 +5,29 @@ import {
   addBlock,
   removeBlock,
   moveBlock,
+  updateBlockProps,
   describeBlock,
+  isBlockValid,
+  validateBlock,
+  stripHtml,
+  IMAGE_WIDTH_PRESETS,
+  BUTTON_STYLES,
   COMPONENT_REGISTRY,
   DRAFT_STORAGE_KEY
 } from "models/email_document"
+import { renderPreviewBlock } from "models/email_preview_renderer"
 
 // Drives the builder workspace: the component palette, the live canvas,
-// block selection, reordering, and removal, on top of the document
-// lifecycle (create, persist, recover) introduced in an earlier milestone.
+// block selection, reordering, removal, and content editing, on top of the
+// document lifecycle (create, persist, recover) introduced in an earlier
+// milestone — plus the live desktop/phone preview surface introduced in
+// this one.
 //
-// Editing block content/fields, previews, save/load, and export remain out
-// of scope — this controller only assembles and arranges blocks.
+// Save/load and export remain out of scope — this controller assembles,
+// arranges, and edits blocks, and mirrors them into a read-only preview.
+const PREVIEW_WIDTHS = { desktop: "640px", phone: "375px" }
+const PREVIEW_MODE_STORAGE_KEY = "emailforge.previewMode.v1"
+
 export default class extends Controller {
   static targets = [
     "emptyState",
@@ -26,13 +38,20 @@ export default class extends Controller {
     "continueButton",
     "canvasList",
     "removeModal",
-    "removeConfirmButton"
+    "removeConfirmButton",
+    "previewFrame",
+    "previewList",
+    "previewEmptyState",
+    "previewStatus",
+    "previewStatusPill",
+    "previewModeButton"
   ]
 
   connect() {
     this.pendingDraft = null
     this.selectedBlockId = null
     this.pendingRemoveId = null
+    this.previewMode = this.readPreviewMode()
     const stored = this.readDraft()
 
     if (isValidDocument(stored)) {
@@ -45,6 +64,10 @@ export default class extends Controller {
       this.persist()
       this.render()
     }
+  }
+
+  disconnect() {
+    window.clearTimeout(this.previewSyncTimeout)
   }
 
   continueDraft() {
@@ -137,6 +160,159 @@ export default class extends Controller {
     this.closeRemoveModal()
   }
 
+  // -- content editing --------------------------------------------------
+  //
+  // The single write-path for every editable field: reads the field/value
+  // off the control that fired the event, merges it into the block via the
+  // document model's updateBlockProps (the model's own single write-path),
+  // then persists and refreshes only the small, affected pieces of the DOM
+  // (this block's canvas summary, its inline field error, and the preview)
+  // rather than a full re-render — so the field the user is actively
+  // typing in never loses focus or cursor position mid-keystroke.
+
+  updateBlockField(event) {
+    const target = event.currentTarget
+    const blockId = target.dataset.blockId
+    const field = target.dataset.field
+    if (!blockId || !field) return
+
+    let value = target.value
+    if (field === "width") {
+      value = Number(value)
+    } else if (field === "content") {
+      value = `<p>${escapeHtml(value).replace(/\n/g, "<br>")}</p>`
+    }
+
+    const block = updateBlockProps(this.document, blockId, { [field]: value })
+    if (!block) return
+
+    this.persist()
+    this.refreshBlockSummary(blockId)
+    this.refreshFieldError(blockId, field)
+    this.renderPreview(this.document.blocks)
+  }
+
+  refreshBlockSummary(blockId) {
+    const block = this.document.blocks.find((b) => b.id === blockId)
+    const row = this.hasCanvasListTarget ? this.canvasListTarget.querySelector(`[data-block-id="${blockId}"]`) : null
+    if (!block || !row) return
+
+    const oldSummary = row.querySelector("[data-role='block-summary']")
+    if (oldSummary) oldSummary.replaceWith(this.buildBlockPreview(block))
+  }
+
+  refreshFieldError(blockId, field) {
+    const row = this.hasCanvasListTarget ? this.canvasListTarget.querySelector(`[data-block-id="${blockId}"]`) : null
+    if (!row) return
+
+    const block = this.document.blocks.find((b) => b.id === blockId)
+    if (!block) return
+
+    const errors = validateBlock(block)
+    const errorEl = row.querySelector(`[data-field-error="${field}"]`)
+    const inputEl = row.querySelector(`[data-field-input="${field}"]`)
+    if (errorEl) errorEl.textContent = errors[field] || ""
+    if (inputEl) {
+      inputEl.classList.toggle("border-red-300", !!errors[field])
+      inputEl.classList.toggle("border-gray-300", !errors[field])
+    }
+  }
+
+  // -- preview -------------------------------------------------------------
+
+  setPreviewMode(event) {
+    const mode = event.currentTarget.dataset.previewMode
+    if (mode !== "desktop" && mode !== "phone") return
+    if (mode === this.previewMode) return
+
+    this.previewMode = mode
+    this.writePreviewMode(mode)
+    this.renderPreview(this.document.blocks)
+  }
+
+  readPreviewMode() {
+    try {
+      const stored = window.localStorage.getItem(PREVIEW_MODE_STORAGE_KEY)
+      return stored === "phone" ? "phone" : "desktop"
+    } catch (error) {
+      return "desktop"
+    }
+  }
+
+  writePreviewMode(mode) {
+    try {
+      window.localStorage.setItem(PREVIEW_MODE_STORAGE_KEY, mode)
+    } catch (error) {
+      // Non-fatal — the preview mode simply won't survive a reload.
+    }
+  }
+
+  renderPreview(blocks) {
+    this.updatePreviewModeButtons()
+    this.updatePreviewFrameSize()
+    this.flashPreviewSync()
+
+    if (this.hasPreviewEmptyStateTarget) {
+      this.previewEmptyStateTarget.classList.toggle("hidden", blocks.length > 0)
+    }
+
+    if (this.hasPreviewListTarget) {
+      this.previewListTarget.innerHTML = ""
+      blocks.forEach((block) => {
+        this.previewListTarget.appendChild(renderPreviewBlock(block))
+      })
+    }
+
+    if (this.hasPreviewStatusTarget) {
+      const invalidCount = blocks.filter((block) => !isBlockValid(block)).length
+
+      if (blocks.length === 0) {
+        this.previewStatusTarget.textContent = ""
+      } else if (invalidCount > 0) {
+        this.previewStatusTarget.textContent = invalidCount === 1
+          ? "1 block needs attention before this email is ready to send."
+          : `${invalidCount} blocks need attention before this email is ready to send.`
+      } else {
+        this.previewStatusTarget.textContent = "Looking good — every block is ready to send."
+      }
+    }
+  }
+
+  updatePreviewModeButtons() {
+    if (!this.hasPreviewModeButtonTarget) return
+    this.previewModeButtonTargets.forEach((button) => {
+      const isActive = button.dataset.previewMode === this.previewMode
+      button.setAttribute("aria-pressed", String(isActive))
+      button.classList.toggle("bg-white", isActive)
+      button.classList.toggle("shadow-sm", isActive)
+      button.classList.toggle("text-gray-900", isActive)
+      button.classList.toggle("text-gray-500", !isActive)
+    })
+  }
+
+  updatePreviewFrameSize() {
+    if (!this.hasPreviewFrameTarget) return
+    this.previewFrameTarget.style.width = PREVIEW_WIDTHS[this.previewMode]
+    this.previewFrameTarget.dataset.previewMode = this.previewMode
+  }
+
+  // Brief, non-blocking indicator that the preview just re-rendered in
+  // response to a document change — reassurance that the preview is live,
+  // without a real async delay to wait for.
+  flashPreviewSync() {
+    if (!this.hasPreviewStatusPillTarget) return
+    window.clearTimeout(this.previewSyncTimeout)
+    const pill = this.previewStatusPillTarget
+    pill.textContent = "Updating…"
+    pill.classList.remove("text-green-600")
+    pill.classList.add("text-amber-600")
+    this.previewSyncTimeout = window.setTimeout(() => {
+      pill.textContent = "Live"
+      pill.classList.remove("text-amber-600")
+      pill.classList.add("text-green-600")
+    }, 300)
+  }
+
   // -- persistence -----------------------------------------------------
 
   readDraft() {
@@ -215,6 +391,8 @@ export default class extends Controller {
     if (this.hasCanvasListTarget) {
       this.renderCanvas(blocks)
     }
+
+    this.renderPreview(blocks)
   }
 
   renderCanvas(blocks) {
@@ -245,6 +423,7 @@ export default class extends Controller {
 
     if (isSelected) {
       row.appendChild(this.buildBlockToolbar(block, index, total))
+      row.appendChild(this.buildBlockEditor(block))
     }
 
     return row
@@ -283,6 +462,7 @@ export default class extends Controller {
     label.textContent = definition?.label ?? block.type
 
     const outer = document.createElement("div")
+    outer.dataset.role = "block-summary"
     outer.appendChild(label)
     outer.appendChild(wrap)
     return outer
@@ -345,6 +525,136 @@ export default class extends Controller {
       </svg>
     `
     return button
+  }
+
+  // -- inline content editor (shown for the selected block only) --------
+  //
+  // Field values are written straight into the document model on every
+  // input, then only the preview + this block's own summary/error text are
+  // refreshed (see updateBlockField) — the editor's own inputs are never
+  // rebuilt mid-edit, so focus and cursor position survive every keystroke.
+
+  buildBlockEditor(block) {
+    const errors = validateBlock(block)
+    const wrap = document.createElement("div")
+    wrap.className = "mt-3 space-y-3 rounded-lg border border-gray-200 bg-white p-3"
+    wrap.dataset.role = "block-editor"
+    // Interacting with fields must never bubble up to the row's own
+    // click->editor#selectBlock handler, or every click/focus into a field
+    // would trigger a full re-render and blow away the user's focus.
+    wrap.addEventListener("click", (event) => event.stopPropagation())
+
+    const heading = document.createElement("p")
+    heading.className = "text-[11px] font-semibold uppercase tracking-wide text-gray-400"
+    heading.textContent = "Edit content"
+    wrap.appendChild(heading)
+
+    if (block.type === "image") {
+      wrap.appendChild(this.buildTextField({ label: "Image URL", field: "src", value: block.props.src, blockId: block.id, placeholder: "https://example.com/photo.jpg", error: errors.src }))
+      wrap.appendChild(this.buildTextField({ label: "Alt text", field: "alt", value: block.props.alt, blockId: block.id, placeholder: "Describe the image", error: errors.alt }))
+      wrap.appendChild(this.buildSelectField({
+        label: "Width", field: "width", value: String(block.props.width), blockId: block.id,
+        options: IMAGE_WIDTH_PRESETS.map((preset) => ({ value: String(preset.value), label: preset.label }))
+      }))
+    } else if (block.type === "text") {
+      wrap.appendChild(this.buildTextareaField({ label: "Text content", field: "content", value: stripHtml(block.props.content), blockId: block.id, placeholder: "Write your message…", error: errors.content }))
+    } else if (block.type === "button") {
+      wrap.appendChild(this.buildTextField({ label: "Button label", field: "label", value: block.props.label, blockId: block.id, placeholder: "Shop now", error: errors.label }))
+      wrap.appendChild(this.buildTextField({ label: "Link", field: "href", value: block.props.href, blockId: block.id, placeholder: "https://example.com", error: errors.href }))
+      wrap.appendChild(this.buildSelectField({
+        label: "Style", field: "style", value: block.props.style, blockId: block.id,
+        options: BUTTON_STYLES.map((style) => ({ value: style.value, label: style.label }))
+      }))
+    }
+
+    return wrap
+  }
+
+  buildFieldLabel(labelText, field, blockId) {
+    const label = document.createElement("label")
+    label.className = "mb-1 block text-xs font-medium text-gray-700"
+    label.textContent = labelText
+    label.htmlFor = `field-${field}-${blockId}`
+    return label
+  }
+
+  buildFieldError(field) {
+    const error = document.createElement("p")
+    error.className = "mt-1 text-xs text-red-600"
+    error.dataset.fieldError = field
+    return error
+  }
+
+  buildTextField({ label, field, value, blockId, placeholder, error }) {
+    const container = document.createElement("div")
+    container.appendChild(this.buildFieldLabel(label, field, blockId))
+
+    const input = document.createElement("input")
+    input.type = "text"
+    input.id = `field-${field}-${blockId}`
+    input.value = value ?? ""
+    input.placeholder = placeholder ?? ""
+    input.dataset.blockId = blockId
+    input.dataset.field = field
+    input.dataset.fieldInput = field
+    input.dataset.action = "input->editor#updateBlockField"
+    input.className = `w-full rounded-md border px-2.5 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 ${error ? "border-red-300" : "border-gray-300"}`
+
+    container.appendChild(input)
+
+    const errorEl = this.buildFieldError(field)
+    errorEl.textContent = error || ""
+    container.appendChild(errorEl)
+
+    return container
+  }
+
+  buildTextareaField({ label, field, value, blockId, placeholder, error }) {
+    const container = document.createElement("div")
+    container.appendChild(this.buildFieldLabel(label, field, blockId))
+
+    const textarea = document.createElement("textarea")
+    textarea.id = `field-${field}-${blockId}`
+    textarea.rows = 3
+    textarea.value = value ?? ""
+    textarea.placeholder = placeholder ?? ""
+    textarea.dataset.blockId = blockId
+    textarea.dataset.field = field
+    textarea.dataset.fieldInput = field
+    textarea.dataset.action = "input->editor#updateBlockField"
+    textarea.className = `w-full rounded-md border px-2.5 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 ${error ? "border-red-300" : "border-gray-300"}`
+
+    container.appendChild(textarea)
+
+    const errorEl = this.buildFieldError(field)
+    errorEl.textContent = error || ""
+    container.appendChild(errorEl)
+
+    return container
+  }
+
+  buildSelectField({ label, field, value, blockId, options }) {
+    const container = document.createElement("div")
+    container.appendChild(this.buildFieldLabel(label, field, blockId))
+
+    const select = document.createElement("select")
+    select.id = `field-${field}-${blockId}`
+    select.dataset.blockId = blockId
+    select.dataset.field = field
+    select.dataset.fieldInput = field
+    select.dataset.action = "change->editor#updateBlockField"
+    select.className = "w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+
+    options.forEach((option) => {
+      const optionEl = document.createElement("option")
+      optionEl.value = option.value
+      optionEl.textContent = option.label
+      optionEl.selected = option.value === value
+      select.appendChild(optionEl)
+    })
+
+    container.appendChild(select)
+    return container
   }
 }
 
