@@ -77,4 +77,22 @@ class EditorControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[data-action=?]", "submit->editor#confirmSave"
     assert_select "input[data-editor-target=?]", "saveNameInput"
   end
+
+  test "renders export controls, blocked-export dialog, and post-export guidance dialog" do
+    get builder_path
+    assert_response :success
+
+    assert_select "button[data-action=?]", "click->editor#requestExport", text: /Export HTML/
+
+    # Blocked-export dialog lists issues and lets the user jump to the offending block
+    assert_select "div.hidden[data-editor-target=?]", "exportModal"
+    assert_select "ul[data-editor-target=?]", "exportIssuesList"
+    assert_select "button[data-action=?]", "click->editor#closeExportModal"
+
+    # Post-download guidance dialog explains what to do with the file, without
+    # implying EmailForge sends the email itself
+    assert_select "div.hidden[data-editor-target=?]", "exportGuidanceModal"
+    assert_select "*", text: /doesn.t send emails directly/
+    assert_select "button[data-action=?]", "click->editor#closeExportGuidance"
+  end
 end

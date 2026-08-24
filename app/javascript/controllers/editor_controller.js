@@ -28,16 +28,18 @@ import {
   consumeSkipRecoveryPrompt,
   documentsMatch
 } from "models/design_library"
+import { collectExportIssues, buildExportFilename, generateExportHtml } from "models/email_export"
 
 // Drives the builder workspace: the component palette, the live canvas,
 // block selection, reordering, removal, and content editing, on top of the
 // document lifecycle (create, persist, recover) introduced in an earlier
-// milestone — plus the live desktop/phone preview surface and the saved
-// design library (save/update/save status) introduced since.
+// milestone — plus the live desktop/phone preview surface, the saved
+// design library (save/update/save status), and standalone HTML export
+// introduced since.
 //
-// Export remains out of scope — this controller assembles, arranges, and
-// edits blocks, mirrors them into a read-only preview, and hands named
-// snapshots off to the design library module for persistence.
+// Export always operates on `this.document` — the exact same in-memory
+// object that drives the live preview — so the downloaded file can never
+// diverge from what the user just previewed on screen.
 const PREVIEW_WIDTHS = { desktop: "640px", phone: "375px" }
 const PREVIEW_MODE_STORAGE_KEY = "emailforge.previewMode.v1"
 
@@ -65,6 +67,10 @@ export default class extends Controller {
     "saveModalTitle",
     "saveNameInput",
     "saveNameError",
+    "exportModal",
+    "exportIssuesList",
+    "exportGuidanceModal",
+    "exportGuidanceFilename",
     "toast"
   ]
 
@@ -466,16 +472,117 @@ export default class extends Controller {
     }
   }
 
+  // -- HTML export -----------------------------------------------------
+  //
+  // Export always reads from `this.document` — the exact same object the
+  // live preview renders from moment to moment — so there is no separate
+  // "export state" that could drift from what's on screen. Validation
+  // reuses the very same validateBlock() rules the canvas/preview already
+  // surface, so a block that shows a warning badge in the preview is the
+  // same block that will block export here.
+
+  requestExport() {
+    const issues = collectExportIssues(this.document)
+
+    if (this.document.blocks.length === 0) {
+      this.showToast("Add at least one block before exporting your email.")
+      return
+    }
+
+    if (issues.length > 0) {
+      this.renderExportIssues(issues)
+      this.openModal("exportModal")
+      return
+    }
+
+    this.performExport()
+  }
+
+  renderExportIssues(issues) {
+    if (!this.hasExportIssuesListTarget) return
+    const list = this.exportIssuesListTarget
+    list.innerHTML = ""
+
+    issues.forEach((issue) => {
+      const item = document.createElement("li")
+      item.className = "rounded-md border border-amber-200 bg-amber-50 px-3 py-2"
+
+      const heading = document.createElement("button")
+      heading.type = "button"
+      heading.className = "text-left text-sm font-semibold text-amber-900 underline decoration-amber-400 underline-offset-2 hover:text-amber-700"
+      heading.textContent = `${COMPONENT_REGISTRY[issue.type]?.label ?? issue.type} block (position ${issue.index + 1})`
+      heading.dataset.action = "click->editor#jumpToIssue"
+      heading.dataset.blockId = issue.blockId
+      item.appendChild(heading)
+
+      const messages = document.createElement("ul")
+      messages.className = "mt-1 list-disc space-y-0.5 pl-4 text-xs text-amber-800"
+      Object.values(issue.errors).forEach((message) => {
+        const messageItem = document.createElement("li")
+        messageItem.textContent = message
+        messages.appendChild(messageItem)
+      })
+      item.appendChild(messages)
+
+      list.appendChild(item)
+    })
+  }
+
+  jumpToIssue(event) {
+    const blockId = event.currentTarget.dataset.blockId
+    if (!blockId) return
+    this.selectedBlockId = blockId
+    this.closeModal("exportModal")
+    this.render()
+
+    const row = this.hasCanvasListTarget ? this.canvasListTarget.querySelector(`[data-block-id="${blockId}"]`) : null
+    if (row) row.scrollIntoView({ behavior: "smooth", block: "center" })
+  }
+
+  closeExportModal() {
+    this.closeModal("exportModal")
+  }
+
+  performExport() {
+    const html = generateExportHtml(this.document)
+    const filename = buildExportFilename(this.document)
+
+    const blob = new Blob([html], { type: "text/html" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+
+    this.openExportGuidance(filename)
+  }
+
+  openExportGuidance(filename) {
+    if (this.hasExportGuidanceFilenameTarget) this.exportGuidanceFilenameTarget.textContent = filename
+    if (this.hasExportGuidanceModalTarget) {
+      this.openModal("exportGuidanceModal")
+    } else {
+      this.showToast(`Downloaded “${filename}”. Upload it to your email platform to send it — EmailForge doesn't send emails directly.`, 6000)
+    }
+  }
+
+  closeExportGuidance() {
+    this.closeModal("exportGuidanceModal")
+  }
+
   // -- toast notifications -------------------------------------------------
 
-  showToast(message) {
+  showToast(message, duration = 3500) {
     if (!this.hasToastTarget) return
     window.clearTimeout(this.toastTimeout)
     this.toastTarget.textContent = message
     this.toastTarget.classList.remove("hidden", "opacity-0")
     this.toastTimeout = window.setTimeout(() => {
       this.toastTarget.classList.add("hidden")
-    }, 3500)
+    }, duration)
   }
 
   // -- persistence -----------------------------------------------------
