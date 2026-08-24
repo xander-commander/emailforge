@@ -25,6 +25,13 @@
         </svg>
         <span data-editor-target="saveButtonLabel">Save design</span>
       </button>
+      <button type="button" data-action="click->editor#requestExport"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+        </svg>
+        Export HTML
+      </button>
     </div>
   </div>
 
@@ -227,6 +234,58 @@
         </button>
       </div>
     </form>
+  </div>
+
+  <!-- Export blocked / correction-needed dialog -->
+  <div data-editor-target="exportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+       role="dialog" aria-modal="true" aria-labelledby="export-issues-title" aria-describedby="export-issues-description">
+    <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+      <div class="flex items-center gap-2">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+          <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.72-1.36 3.486 0l6.516 11.59c.75 1.334-.213 2.987-1.743 2.987H3.484c-1.53 0-2.493-1.653-1.743-2.987l6.516-11.59zM11 14a1 1 0 10-2 0 1 1 0 002 0zm-1-7a1 1 0 00-1 1v3a1 1 0 002 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+        </span>
+        <h2 id="export-issues-title" class="text-lg font-semibold text-gray-900">Fix these before exporting</h2>
+      </div>
+      <p id="export-issues-description" class="mt-2 text-sm text-gray-600">
+        A few blocks are missing content, so the exported HTML wouldn't look right. Select an issue to jump to that block.
+      </p>
+
+      <ul data-editor-target="exportIssuesList" class="mt-4 max-h-64 space-y-2 overflow-y-auto text-sm"></ul>
+
+      <div class="mt-6 flex justify-end">
+        <button type="button" data-action="click->editor#closeExportModal"
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-export guidance dialog -->
+  <div data-editor-target="exportGuidanceModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+       role="dialog" aria-modal="true" aria-labelledby="export-guidance-title" aria-describedby="export-guidance-description">
+    <div class="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+      <div class="flex items-center gap-2">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+        </span>
+        <h2 id="export-guidance-title" class="text-lg font-semibold text-gray-900">Your HTML file is downloading</h2>
+      </div>
+      <p id="export-guidance-description" class="mt-2 text-sm text-gray-600">
+        <strong data-editor-target="exportGuidanceFilename" class="font-mono text-gray-900"></strong> is a standalone, ready-to-send email file.
+        Upload or paste it into your email platform of choice (like Mailchimp or Constant Contact) as an HTML campaign.
+        EmailForge doesn't send emails directly — this file is all you need to hand off.
+      </p>
+
+      <div class="mt-6 flex justify-end">
+        <button type="button" data-action="click->editor#closeExportGuidance"
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          Done
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast notification (save/update confirmations, storage warnings) -->
