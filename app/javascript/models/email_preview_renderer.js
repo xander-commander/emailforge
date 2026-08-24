@@ -67,9 +67,12 @@ function renderImage(block, errors) {
   return cell
 }
 
+// text-gray-500 (rather than the lighter -400) keeps this placeholder copy
+// readable at small sizes against the white/near-white canvas backgrounds
+// it sits on (WCAG AA contrast for normal-weight text).
 function imagePlaceholder(width, message) {
   const placeholder = document.createElement("div")
-  placeholder.className = "mx-auto flex items-center justify-center rounded-md border border-dashed border-gray-300 bg-gray-50 py-10 text-xs font-medium text-gray-400"
+  placeholder.className = "mx-auto flex items-center justify-center rounded-md border border-dashed border-gray-300 bg-gray-50 py-10 text-xs font-medium text-gray-500"
   placeholder.style.width = `${Math.max(width, 40)}%`
   placeholder.textContent = message
   return placeholder
@@ -79,7 +82,7 @@ function renderText(block) {
   const wrap = document.createElement("div")
   wrap.className = "px-1 py-2 text-[15px] leading-relaxed text-gray-800 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_p:last-child]:mb-0"
   const html = sanitizeHtml(block.props.content).trim()
-  wrap.innerHTML = html || `<p class="italic text-gray-400">Empty text block</p>`
+  wrap.innerHTML = html || `<p class="italic text-gray-500">Empty text block</p>`
   return wrap
 }
 
