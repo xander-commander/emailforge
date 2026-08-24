@@ -65,4 +65,16 @@ class EditorControllerTest < ActionDispatch::IntegrationTest
     assert_select "div[data-editor-target=?]", "canvasList"
     assert_select "*", text: /Nothing to preview yet/
   end
+
+  test "renders save-design controls, save status, and save dialog" do
+    get builder_path
+    assert_response :success
+
+    assert_select "p[data-editor-target=?]", "saveStatus", text: /Not saved to your library yet/
+    assert_select "button[data-action=?]", "click->editor#openSaveModal"
+    assert_select "button.hidden[data-editor-target=?]", "saveAsButton"
+    assert_select "div.hidden[data-editor-target=?]", "saveModal"
+    assert_select "form[data-action=?]", "submit->editor#confirmSave"
+    assert_select "input[data-editor-target=?]", "saveNameInput"
+  end
 end

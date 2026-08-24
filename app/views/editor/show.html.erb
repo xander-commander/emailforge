@@ -2,13 +2,30 @@
 
 <div class="flex h-full flex-col" data-controller="editor">
 
-  <!-- Sub-header: document identity + autosave status -->
-  <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white px-4 py-3 sm:px-8">
-    <div class="flex items-center gap-3 min-w-0">
+  <!-- Sub-header: document identity, save status, and library actions -->
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-8">
+    <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
       <h1 class="truncate text-base font-semibold text-gray-900" data-editor-target="docTitle">Untitled Email</h1>
       <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-500" data-editor-target="blockCount">0 blocks</span>
+      <span class="text-xs text-gray-300">&middot;</span>
+      <p class="text-xs text-gray-500" data-editor-target="autosaveStatus" role="status" aria-live="polite">Not saved yet</p>
+      <span class="text-xs text-gray-300">&middot;</span>
+      <p data-editor-target="saveStatus" role="status" aria-live="polite" class="text-xs text-gray-500">Not saved to your library yet</p>
     </div>
-    <p class="text-xs text-gray-500" data-editor-target="autosaveStatus" role="status" aria-live="polite">Not saved yet</p>
+
+    <div class="flex items-center gap-2">
+      <button type="button" data-editor-target="saveAsButton" data-action="click->editor#openSaveAsNewModal"
+        class="hidden items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+        Save as new
+      </button>
+      <button type="button" data-action="click->editor#openSaveModal"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-6 4h6m-6 4h6M9 3h6v4H9V3z"></path>
+        </svg>
+        <span data-editor-target="saveButtonLabel">Save design</span>
+      </button>
+    </div>
   </div>
 
   <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -185,5 +202,35 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- Save / update design dialog -->
+  <div data-editor-target="saveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+       role="dialog" aria-modal="true" aria-labelledby="save-title">
+    <form class="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl" data-action="submit->editor#confirmSave">
+      <h2 id="save-title" data-editor-target="saveModalTitle" class="text-lg font-semibold text-gray-900">Save this design</h2>
+      <p class="mt-2 text-sm text-gray-600">Give your design a name you'll recognize later.</p>
+
+      <label for="save-design-name" class="mt-4 block text-xs font-medium text-gray-700">Design name</label>
+      <input type="text" id="save-design-name" data-editor-target="saveNameInput" placeholder="e.g. Spring Sale Newsletter"
+        class="mt-1 w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+      <p data-editor-target="saveNameError" class="mt-1 text-xs text-red-600" role="alert" aria-live="assertive"></p>
+
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" data-action="click->editor#cancelSave"
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+          Cancel
+        </button>
+        <button type="submit"
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          Save design
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast notification (save/update confirmations, storage warnings) -->
+  <div data-editor-target="toast" role="status" aria-live="polite"
+       class="hidden fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
   </div>
 </div>

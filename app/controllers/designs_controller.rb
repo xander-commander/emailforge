@@ -1,9 +1,11 @@
 class DesignsController < ApplicationController
   layout "editor"
 
-  # Stub for the future saved designs library. This milestone only ships
-  # local single-draft persistence, so this view intentionally shows an
-  # empty state pointing back to the builder.
+  # The saved design library lives entirely in the browser (localStorage) —
+  # this action only renders the shell; models/design_library.js +
+  # controllers/designs_controller.js handle listing, loading, renaming,
+  # and deleting designs client-side, matching how the builder's own
+  # draft persistence works.
   def index
   end
 end
