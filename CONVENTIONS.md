@@ -1,0 +1,12 @@
+- Authentication is implemented using Devise, and the user model is named User.
+- PostgreSQL is used as the database via the 'pg' gem.
+- Asset management uses the Propshaft gem, with Tailwind CSS provided by 'tailwindcss-rails'.
+- JavaScript uses ESM import maps via 'importmap-rails', with Hotwire (turbo-rails and stimulus-rails) enabled.
+- Background and queueing jobs use SolidQueue and ActiveJob, and caching is handled by SolidCache.
+- Action Cable (websockets) is configured with solid_cable.
+- Puma is the application server, and Docker-based deployment uses Kamal.
+- Routes follow the Rails DSL with devise_for for user auth endpoints and RESTful naming (e.g., 'designs#index').
+- Testing uses Rails default test/unit structure with test/controllers, test/models, and test/fixtures using YAML.
+- Continuous integration is set up via a GitHub Actions workflow in .github/workflows/ci.yml.
+- Security scanning and static analysis are run using Brakeman, Bundler Audit, and Rubocop (rubocop-rails-omakase style).
+- Hot code reload in development is provided by rails_live_reload and web-console is enabled for development debugging.
