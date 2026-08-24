@@ -44,4 +44,25 @@ class EditorControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[data-action=?]", "click->editor#confirmRemoveBlock"
     assert_select "button[data-action=?]", "click->editor#cancelRemoveBlock"
   end
+
+  test "renders the live preview pane with desktop/phone toggle and empty state" do
+    get builder_path
+    assert_response :success
+
+    # Preview surface exists alongside the editable canvas (not a modal/page)
+    assert_select "aside[aria-label=?]", "Live preview"
+    assert_select "div[data-editor-target=?]", "previewFrame"
+    assert_select "div[data-editor-target=?]", "previewList"
+    assert_select "div[data-editor-target=?]", "previewEmptyState"
+    assert_select "p[data-editor-target=?]", "previewStatus"
+
+    # Desktop/phone toggle, defaulting to desktop and remembering the choice client-side
+    assert_select "button[data-action=?][data-preview-mode=?]", "click->editor#setPreviewMode", "desktop", text: /Desktop/
+    assert_select "button[data-action=?][data-preview-mode=?]", "click->editor#setPreviewMode", "phone", text: /Phone/
+    assert_select "div[data-editor-target=?][data-preview-mode=?]", "previewFrame", "desktop"
+
+    # Empty state guidance is visible without hiding the rest of the workspace
+    assert_select "div[data-editor-target=?]", "canvasList"
+    assert_select "*", text: /Nothing to preview yet/
+  end
 end

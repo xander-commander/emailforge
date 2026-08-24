@@ -11,7 +11,7 @@
     <p class="text-xs text-gray-500" data-editor-target="autosaveStatus" role="status" aria-live="polite">Not saved yet</p>
   </div>
 
-  <div class="flex min-h-0 flex-1">
+  <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
 
     <!-- Component palette -->
     <aside class="hidden w-64 shrink-0 overflow-y-auto border-r border-gray-200 bg-white px-4 py-6 sm:block" aria-label="Add blocks">
@@ -84,6 +84,65 @@
         </div>
       </div>
     </div>
+
+    <!-- Live preview: always on screen alongside the canvas so switching
+         focus between editing and previewing never disrupts the document
+         or the current selection — it's the same page, not a separate
+         mode, page, or modal. -->
+    <aside class="flex w-full shrink-0 flex-col border-t border-gray-200 bg-gray-50 lg:w-[420px] lg:border-l lg:border-t-0" aria-label="Live preview">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white px-4 py-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-400">Live preview</h2>
+          <span data-editor-target="previewStatusPill" class="text-[11px] font-semibold text-green-600">Live</span>
+        </div>
+
+        <div class="inline-flex rounded-lg bg-gray-100 p-0.5" role="group" aria-label="Preview device">
+          <button type="button" data-action="click->editor#setPreviewMode" data-preview-mode="desktop"
+            data-editor-target="previewModeButton" aria-pressed="true"
+            class="inline-flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-medium text-gray-900 shadow-sm transition-colors">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2zM9 21h6"></path>
+            </svg>
+            Desktop
+          </button>
+          <button type="button" data-action="click->editor#setPreviewMode" data-preview-mode="phone"
+            data-editor-target="previewModeButton" aria-pressed="false"
+            class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-gray-500 transition-colors">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+            </svg>
+            Phone
+          </button>
+        </div>
+      </div>
+
+      <!-- Validation / readiness messaging — informational only, never
+           blocks editing controls above or below it. -->
+      <p data-editor-target="previewStatus" class="min-h-[2rem] border-b border-gray-100 bg-white px-4 py-2 text-xs text-gray-500" role="status" aria-live="polite"></p>
+
+      <div class="min-h-0 flex-1 overflow-auto px-4 py-6">
+        <div data-editor-target="previewFrame"
+             class="mx-auto rounded-lg border border-gray-200 bg-white shadow-sm transition-[width] duration-200 ease-out"
+             style="width:640px" data-preview-mode="desktop">
+          <div class="p-4 sm:p-5">
+            <!-- Empty state for a brand new / cleared document -->
+            <div data-editor-target="previewEmptyState" class="rounded-lg border-2 border-dashed border-gray-200 px-4 py-14 text-center">
+              <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+              </div>
+              <p class="text-sm font-medium text-gray-500">Nothing to preview yet</p>
+              <p class="mt-1 text-xs text-gray-400">Add a block on the left to see how your email will look here.</p>
+            </div>
+
+            <!-- Rendered blocks, mirroring the current document live -->
+            <div data-editor-target="previewList" class="space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- Draft recovery dialog -->
