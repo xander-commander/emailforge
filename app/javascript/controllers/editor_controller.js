@@ -16,15 +16,28 @@ import {
   DRAFT_STORAGE_KEY
 } from "models/email_document"
 import { renderPreviewBlock } from "models/email_preview_renderer"
+import {
+  loadLibrary,
+  saveLibrary,
+  createDesignEntry,
+  updateDesignEntry,
+  findDesignEntry,
+  validateDesignName,
+  getCurrentDesignId,
+  setCurrentDesignId,
+  consumeSkipRecoveryPrompt,
+  documentsMatch
+} from "models/design_library"
 
 // Drives the builder workspace: the component palette, the live canvas,
 // block selection, reordering, removal, and content editing, on top of the
 // document lifecycle (create, persist, recover) introduced in an earlier
-// milestone — plus the live desktop/phone preview surface introduced in
-// this one.
+// milestone — plus the live desktop/phone preview surface and the saved
+// design library (save/update/save status) introduced since.
 //
-// Save/load and export remain out of scope — this controller assembles,
-// arranges, and edits blocks, and mirrors them into a read-only preview.
+// Export remains out of scope — this controller assembles, arranges, and
+// edits blocks, mirrors them into a read-only preview, and hands named
+// snapshots off to the design library module for persistence.
 const PREVIEW_WIDTHS = { desktop: "640px", phone: "375px" }
 const PREVIEW_MODE_STORAGE_KEY = "emailforge.previewMode.v1"
 
@@ -44,7 +57,15 @@ export default class extends Controller {
     "previewEmptyState",
     "previewStatus",
     "previewStatusPill",
-    "previewModeButton"
+    "previewModeButton",
+    "saveStatus",
+    "saveAsButton",
+    "saveButtonLabel",
+    "saveModal",
+    "saveModalTitle",
+    "saveNameInput",
+    "saveNameError",
+    "toast"
   ]
 
   connect() {
@@ -52,14 +73,25 @@ export default class extends Controller {
     this.selectedBlockId = null
     this.pendingRemoveId = null
     this.previewMode = this.readPreviewMode()
+    this.linkedDesignId = getCurrentDesignId()
+    this.saveModalMode = "update" // "update" | "new"
     const stored = this.readDraft()
 
-    if (isValidDocument(stored)) {
+    if (isValidDocument(stored) && consumeSkipRecoveryPrompt()) {
+      // A design was just explicitly loaded from the library — show it
+      // immediately rather than asking to "recover" an unsaved draft.
+      this.document = stored
+      this.selectedBlockId = this.document.blocks[0]?.id ?? null
+      this.persist()
+      this.render()
+    } else if (isValidDocument(stored)) {
       this.pendingDraft = stored
       this.document = createBlankDocument()
       this.render()
       this.openRecoveryModal()
     } else {
+      this.linkedDesignId = null
+      setCurrentDesignId(null)
       this.document = createBlankDocument()
       this.persist()
       this.render()
@@ -68,6 +100,7 @@ export default class extends Controller {
 
   disconnect() {
     window.clearTimeout(this.previewSyncTimeout)
+    window.clearTimeout(this.toastTimeout)
   }
 
   continueDraft() {
@@ -83,6 +116,8 @@ export default class extends Controller {
     this.pendingDraft = null
     this.document = createBlankDocument()
     this.selectedBlockId = null
+    this.linkedDesignId = null
+    setCurrentDesignId(null)
     this.closeRecoveryModal()
     this.persist()
     this.render()
@@ -190,6 +225,7 @@ export default class extends Controller {
     this.refreshBlockSummary(blockId)
     this.refreshFieldError(blockId, field)
     this.renderPreview(this.document.blocks)
+    this.renderSaveStatus()
   }
 
   refreshBlockSummary(blockId) {
@@ -313,6 +349,135 @@ export default class extends Controller {
     }, 300)
   }
 
+  // -- saved design library --------------------------------------------
+  //
+  // The builder never talks to localStorage directly for library data —
+  // all reads/writes go through models/design_library.js so the same
+  // validation/uniqueness/error-handling rules apply here and on the
+  // library screen.
+
+  openSaveModal() {
+    const library = this.currentLibrary()
+    const linked = this.linkedDesignId ? findDesignEntry(library.designs, this.linkedDesignId) : null
+
+    this.saveModalMode = linked ? "update" : "new"
+    const defaultName = linked ? linked.name : this.document.metadata.name
+
+    if (this.hasSaveModalTitleTarget) {
+      this.saveModalTitleTarget.textContent = linked ? "Update saved design" : "Save this design"
+    }
+    if (this.hasSaveNameInputTarget) {
+      this.saveNameInputTarget.value = defaultName === "Untitled Email" ? "" : defaultName
+    }
+    if (this.hasSaveNameErrorTarget) this.saveNameErrorTarget.textContent = ""
+
+    this.openModal("saveModal")
+    if (this.hasSaveNameInputTarget) this.saveNameInputTarget.focus()
+  }
+
+  openSaveAsNewModal() {
+    this.saveModalMode = "new"
+    if (this.hasSaveModalTitleTarget) this.saveModalTitleTarget.textContent = "Save as a new design"
+    if (this.hasSaveNameInputTarget) this.saveNameInputTarget.value = ""
+    if (this.hasSaveNameErrorTarget) this.saveNameErrorTarget.textContent = ""
+    this.openModal("saveModal")
+    if (this.hasSaveNameInputTarget) this.saveNameInputTarget.focus()
+  }
+
+  cancelSave() {
+    this.closeModal("saveModal")
+  }
+
+  confirmSave(event) {
+    if (event) event.preventDefault()
+    const name = this.hasSaveNameInputTarget ? this.saveNameInputTarget.value : ""
+    const library = this.currentLibrary()
+    const excludeId = this.saveModalMode === "update" ? this.linkedDesignId : null
+
+    const error = validateDesignName(library.designs, name, excludeId)
+    if (error) {
+      if (this.hasSaveNameErrorTarget) this.saveNameErrorTarget.textContent = error
+      return
+    }
+
+    this.document.metadata.name = name.trim()
+    const linked = this.saveModalMode === "update" ? findDesignEntry(library.designs, this.linkedDesignId) : null
+
+    let result
+    if (linked) {
+      result = updateDesignEntry(library.designs, linked.id, { name: name.trim(), document: this.document })
+    } else {
+      result = createDesignEntry(library.designs, name.trim(), this.document)
+    }
+
+    const persistResult = saveLibrary(result.designs)
+    if (!persistResult.ok) {
+      if (this.hasSaveNameErrorTarget) this.saveNameErrorTarget.textContent = persistResult.error
+      return
+    }
+
+    this.linkedDesignId = result.entry.id
+    setCurrentDesignId(result.entry.id)
+    this.persist()
+    this.closeModal("saveModal")
+    this.render()
+    this.showToast(linked ? "Design updated in your library." : `Saved “${name.trim()}” to your library.`)
+  }
+
+  currentLibrary() {
+    const result = loadLibrary()
+    if (result.error) this.showToast(result.error)
+    return result
+  }
+
+  renderSaveStatus() {
+    if (this.hasDocTitleTarget) this.docTitleTarget.textContent = this.document.metadata.name
+
+    const library = loadLibrary()
+    const linked = this.linkedDesignId ? findDesignEntry(library.designs, this.linkedDesignId) : null
+
+    if (this.hasSaveAsButtonTarget) {
+      this.saveAsButtonTarget.classList.toggle("hidden", !linked)
+    }
+    if (this.hasSaveButtonLabelTarget) {
+      this.saveButtonLabelTarget.textContent = linked ? "Update design" : "Save design"
+    }
+
+    if (!this.hasSaveStatusTarget) return
+
+    if (this.linkedDesignId && !linked) {
+      this.saveStatusTarget.textContent = "This saved design was removed from your library — save again to add it back."
+      this.saveStatusTarget.className = "text-xs font-medium text-amber-600"
+      return
+    }
+
+    if (!linked) {
+      this.saveStatusTarget.textContent = "Not saved to your library yet"
+      this.saveStatusTarget.className = "text-xs text-gray-500"
+      return
+    }
+
+    if (documentsMatch(this.document, linked.document)) {
+      this.saveStatusTarget.textContent = `Saved as “${linked.name}”`
+      this.saveStatusTarget.className = "text-xs font-medium text-green-600"
+    } else {
+      this.saveStatusTarget.textContent = `Unsaved changes to “${linked.name}”`
+      this.saveStatusTarget.className = "text-xs font-medium text-amber-600"
+    }
+  }
+
+  // -- toast notifications -------------------------------------------------
+
+  showToast(message) {
+    if (!this.hasToastTarget) return
+    window.clearTimeout(this.toastTimeout)
+    this.toastTarget.textContent = message
+    this.toastTarget.classList.remove("hidden", "opacity-0")
+    this.toastTimeout = window.setTimeout(() => {
+      this.toastTarget.classList.add("hidden")
+    }, 3500)
+  }
+
   // -- persistence -----------------------------------------------------
 
   readDraft() {
@@ -367,6 +532,18 @@ export default class extends Controller {
     this.removeModalTarget.classList.add("hidden")
   }
 
+  // -- generic modal helpers ------------------------------------------------
+
+  openModal(targetName) {
+    const el = this[`${targetName}Target`]
+    if (el) el.classList.remove("hidden")
+  }
+
+  closeModal(targetName) {
+    const el = this[`${targetName}Target`]
+    if (el) el.classList.add("hidden")
+  }
+
   // -- rendering ---------------------------------------------------------
 
   render() {
@@ -393,6 +570,7 @@ export default class extends Controller {
     }
 
     this.renderPreview(blocks)
+    this.renderSaveStatus()
   }
 
   renderCanvas(blocks) {

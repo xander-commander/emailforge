@@ -1,17 +1,84 @@
 <% content_for :title, "Saved Designs – EmailForge" %>
 
-<div class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-  <div class="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+<div class="mx-auto max-w-3xl px-4 py-10 sm:px-6" data-controller="designs" data-designs-builder-path-value="<%= builder_path %>">
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold text-gray-900">Saved designs</h1>
+      <p class="mt-1 text-sm text-gray-600">Designs you save from the builder are stored in this browser and listed here.</p>
+    </div>
+    <%= link_to builder_path, class: "inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors" do %>
+      New design
+    <% end %>
+  </div>
+
+  <!-- Storage error banner: shown only if the library is missing/corrupted -->
+  <div data-designs-target="errorBanner" class="hidden mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"></div>
+
+  <!-- Empty state -->
+  <div data-designs-target="emptyState" class="mt-6 rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
     <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
       <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 01-2 2M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"></path>
       </svg>
     </div>
-    <h1 class="text-xl font-semibold text-gray-900">No saved designs yet</h1>
+    <h2 class="text-lg font-semibold text-gray-900">No saved designs yet</h2>
     <p class="mx-auto mt-2 max-w-md text-sm text-gray-600">
-      Designs you save from the builder will show up here so you can reuse and relaunch them later.
+      Build an email in the builder, then use <strong>Save design</strong> to give it a name and add it to your library here.
     </p>
     <%= link_to "Start a new design", builder_path,
           class: "mt-6 inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors" %>
+  </div>
+
+  <!-- Saved design list -->
+  <div data-designs-target="list" class="hidden mt-6 space-y-3"></div>
+
+  <!-- Rename dialog -->
+  <div data-designs-target="renameModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+       role="dialog" aria-modal="true" aria-labelledby="rename-title">
+    <form class="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl" data-action="submit->designs#confirmRename">
+      <h2 id="rename-title" class="text-lg font-semibold text-gray-900">Rename design</h2>
+      <label for="rename-design-name" class="mt-4 block text-xs font-medium text-gray-700">Design name</label>
+      <input type="text" id="rename-design-name" data-designs-target="renameInput"
+        class="mt-1 w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+      <p data-designs-target="renameError" class="mt-1 text-xs text-red-600" role="alert" aria-live="assertive"></p>
+
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" data-action="click->designs#cancelRename"
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+          Cancel
+        </button>
+        <button type="submit"
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          Save name
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Delete confirmation dialog -->
+  <div data-designs-target="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+       role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <div class="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+      <h2 id="delete-title" class="text-lg font-semibold text-gray-900">Delete this design?</h2>
+      <p id="delete-description" class="mt-2 text-sm text-gray-600">
+        “<span data-designs-target="deleteName"></span>” will be permanently removed from this browser. This can't be undone.
+      </p>
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" data-action="click->designs#cancelDelete"
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+          Cancel
+        </button>
+        <button type="button" data-action="click->designs#confirmDelete"
+          class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors">
+          Delete design
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div data-designs-target="toast" role="status" aria-live="polite"
+       class="hidden fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
   </div>
 </div>
