@@ -6,27 +6,46 @@
   <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-8">
     <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
       <h1 class="truncate text-base font-semibold text-gray-900" data-editor-target="docTitle">Untitled Email</h1>
-      <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-500" data-editor-target="blockCount">0 blocks</span>
-      <span class="text-xs text-gray-300">&middot;</span>
-      <p class="text-xs text-gray-500" data-editor-target="autosaveStatus" role="status" aria-live="polite">Not saved yet</p>
-      <span class="text-xs text-gray-300">&middot;</span>
-      <p data-editor-target="saveStatus" role="status" aria-live="polite" class="text-xs text-gray-500">Not saved to your library yet</p>
+      <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600" data-editor-target="blockCount">0 blocks</span>
+      <span class="text-xs text-gray-300" aria-hidden="true">&middot;</span>
+      <p class="text-xs text-gray-600" data-editor-target="autosaveStatus" role="status" aria-live="polite">Not saved yet</p>
+      <span class="text-xs text-gray-300" aria-hidden="true">&middot;</span>
+      <p data-editor-target="saveStatus" role="status" aria-live="polite" class="text-xs text-gray-600">Not saved to your library yet</p>
     </div>
 
     <div class="flex items-center gap-2">
+      <!-- Mobile-only toggle for the "Add a block" panel, which is an
+           off-canvas drawer below the sm breakpoint instead of being
+           hidden entirely. -->
+      <button type="button" data-action="click->editor#togglePalette" data-editor-target="paletteToggle"
+        aria-controls="block-palette" aria-expanded="false"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 sm:hidden">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        Add block
+      </button>
+
+      <button type="button" data-action="click->editor#openHelp" aria-label="Show the quick guide to the builder"
+        class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white p-2 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093v.5M12 17h.01"></path>
+        </svg>
+      </button>
+
       <button type="button" data-editor-target="saveAsButton" data-action="click->editor#openSaveAsNewModal"
-        class="hidden items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+        class="hidden items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
         Save as new
       </button>
       <button type="button" data-action="click->editor#openSaveModal"
-        class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+        class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-6 4h6m-6 4h6M9 3h6v4H9V3z"></path>
         </svg>
         <span data-editor-target="saveButtonLabel">Save design</span>
       </button>
       <button type="button" data-action="click->editor#requestExport"
-        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
         </svg>
@@ -37,14 +56,34 @@
 
   <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
 
-    <!-- Component palette -->
-    <aside class="hidden w-64 shrink-0 overflow-y-auto border-r border-gray-200 bg-white px-4 py-6 sm:block" aria-label="Add blocks">
-      <h2 class="px-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Add a block</h2>
-      <p class="mt-1 px-1 text-xs text-gray-500">Click a block to add it to the end of your email.</p>
+    <!-- Component palette backdrop, shown only while the drawer is open on
+         small screens; clicking it closes the drawer like the panel's own
+         close button does. -->
+    <div data-editor-target="paletteBackdrop" data-action="click->editor#closePalette"
+         class="hidden fixed inset-0 z-30 bg-gray-900/40 sm:hidden"></div>
+
+    <!-- Component palette: a static sidebar at the sm breakpoint and up,
+         an off-canvas drawer (toggled by the "Add block" button above)
+         below it, so it's always reachable rather than simply hidden on
+         small screens. -->
+    <aside id="block-palette" data-editor-target="palette"
+           class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] -translate-x-full overflow-y-auto border-r border-gray-200 bg-white px-4 py-6 shadow-xl transition-transform duration-200 ease-out sm:static sm:z-auto sm:w-64 sm:max-w-none sm:shrink-0 sm:translate-x-0 sm:shadow-none"
+           aria-label="Add blocks">
+      <div class="mb-2 flex items-center justify-between sm:hidden">
+        <h2 class="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Add a block</h2>
+        <button type="button" data-action="click->editor#closePalette" aria-label="Close the add-block panel"
+          class="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="hidden px-1 text-xs font-semibold uppercase tracking-wide text-gray-500 sm:block">Add a block</h2>
+      <p class="mt-1 px-1 text-xs text-gray-500">Select a block to add it to the end of your email.</p>
 
       <div class="mt-4 space-y-2">
         <button type="button" data-action="click->editor#addBlockFromPalette" data-block-type="image"
-          class="flex w-full items-start gap-3 rounded-lg border border-gray-200 px-3 py-3 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50">
+          class="flex w-full items-start gap-3 rounded-lg border border-gray-200 px-3 py-3 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
           <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M4 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
@@ -52,12 +91,12 @@
           </span>
           <span>
             <span class="block text-sm font-semibold text-gray-900">Image</span>
-            <span class="block text-xs text-gray-500">A photo, product shot, or graphic.</span>
+            <span class="block text-xs text-gray-600">A photo, product shot, or graphic.</span>
           </span>
         </button>
 
         <button type="button" data-action="click->editor#addBlockFromPalette" data-block-type="text"
-          class="flex w-full items-start gap-3 rounded-lg border border-gray-200 px-3 py-3 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50">
+          class="flex w-full items-start gap-3 rounded-lg border border-gray-200 px-3 py-3 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
           <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"></path>
@@ -65,12 +104,12 @@
           </span>
           <span>
             <span class="block text-sm font-semibold text-gray-900">Text</span>
-            <span class="block text-xs text-gray-500">A headline, paragraph, or note.</span>
+            <span class="block text-xs text-gray-600">A headline, paragraph, or note.</span>
           </span>
         </button>
 
         <button type="button" data-action="click->editor#addBlockFromPalette" data-block-type="button"
-          class="flex w-full items-start gap-3 rounded-lg border border-gray-200 px-3 py-3 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50">
+          class="flex w-full items-start gap-3 rounded-lg border border-gray-200 px-3 py-3 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
           <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
@@ -78,7 +117,7 @@
           </span>
           <span>
             <span class="block text-sm font-semibold text-gray-900">Button</span>
-            <span class="block text-xs text-gray-500">A call-to-action link.</span>
+            <span class="block text-xs text-gray-600">A call-to-action link.</span>
           </span>
         </button>
       </div>
@@ -98,7 +137,7 @@
             <h2 class="text-lg font-semibold text-gray-900">Start building your email</h2>
             <p class="mx-auto mt-1 max-w-sm text-sm text-gray-600">
               This is your blank canvas. Add an image, text, or button block from the panel
-              <span class="sm:hidden">below</span><span class="hidden sm:inline">on the left</span>
+              <span class="sm:hidden">using the "Add block" button above</span><span class="hidden sm:inline">on the left</span>
               to get started.
             </p>
           </div>
@@ -116,14 +155,14 @@
     <aside class="flex w-full shrink-0 flex-col border-t border-gray-200 bg-gray-50 lg:w-[420px] lg:border-l lg:border-t-0" aria-label="Live preview">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white px-4 py-3">
         <div class="flex items-center gap-2">
-          <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-400">Live preview</h2>
-          <span data-editor-target="previewStatusPill" class="text-[11px] font-semibold text-green-600">Live</span>
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-500">Live preview</h2>
+          <span data-editor-target="previewStatusPill" class="text-[11px] font-semibold text-green-700">Live</span>
         </div>
 
         <div class="inline-flex rounded-lg bg-gray-100 p-0.5" role="group" aria-label="Preview device">
           <button type="button" data-action="click->editor#setPreviewMode" data-preview-mode="desktop"
             data-editor-target="previewModeButton" aria-pressed="true"
-            class="inline-flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-medium text-gray-900 shadow-sm transition-colors">
+            class="inline-flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-medium text-gray-900 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2zM9 21h6"></path>
             </svg>
@@ -131,7 +170,7 @@
           </button>
           <button type="button" data-action="click->editor#setPreviewMode" data-preview-mode="phone"
             data-editor-target="previewModeButton" aria-pressed="false"
-            class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-gray-500 transition-colors">
+            class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
             </svg>
@@ -142,7 +181,7 @@
 
       <!-- Validation / readiness messaging — informational only, never
            blocks editing controls above or below it. -->
-      <p data-editor-target="previewStatus" class="min-h-[2rem] border-b border-gray-100 bg-white px-4 py-2 text-xs text-gray-500" role="status" aria-live="polite"></p>
+      <p data-editor-target="previewStatus" class="min-h-[2rem] border-b border-gray-100 bg-white px-4 py-2 text-xs text-gray-600" role="status" aria-live="polite"></p>
 
       <div class="min-h-0 flex-1 overflow-auto px-4 py-6">
         <div data-editor-target="previewFrame"
@@ -151,14 +190,14 @@
           <div class="p-4 sm:p-5">
             <!-- Empty state for a brand new / cleared document -->
             <div data-editor-target="previewEmptyState" class="rounded-lg border-2 border-dashed border-gray-200 px-4 py-14 text-center">
-              <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+              <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-500">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                 </svg>
               </div>
-              <p class="text-sm font-medium text-gray-500">Nothing to preview yet</p>
-              <p class="mt-1 text-xs text-gray-400">Add a block on the left to see how your email will look here.</p>
+              <p class="text-sm font-medium text-gray-600">Nothing to preview yet</p>
+              <p class="mt-1 text-xs text-gray-500">Add a block to see how your email will look here.</p>
             </div>
 
             <!-- Rendered blocks, mirroring the current document live -->
@@ -167,6 +206,33 @@
         </div>
       </div>
     </aside>
+  </div>
+
+  <!-- First-use guide: shown automatically the first time this browser
+       opens the builder, and reopenable any time via the header's "?"
+       button. Kept to one short, scannable list rather than a multi-step
+       wizard, per the "lightweight" requirement. -->
+  <div data-editor-target="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+       role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-description">
+    <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+      <h2 id="help-title" class="text-lg font-semibold text-gray-900">Quick guide to the builder</h2>
+      <p id="help-description" class="mt-1 text-sm text-gray-600">Everything you need to build, preview, and ship an email from here.</p>
+
+      <ol class="mt-4 space-y-3 text-sm text-gray-700">
+        <li><strong class="text-gray-900">1. Add blocks.</strong> Use the "Add a block" panel to add image, text, or button blocks to your email.</li>
+        <li><strong class="text-gray-900">2. Edit content.</strong> Select any block on the canvas — its editable fields appear right below it.</li>
+        <li><strong class="text-gray-900">3. Preview.</strong> The panel on the right always shows a live desktop or phone preview as you work.</li>
+        <li><strong class="text-gray-900">4. Save.</strong> Use "Save design" to keep your work in your design library for later.</li>
+        <li><strong class="text-gray-900">5. Download.</strong> Use "Export HTML" to download a ready-to-send file for your email platform.</li>
+      </ol>
+
+      <div class="mt-6 flex justify-end">
+        <button type="button" data-action="click->editor#closeHelp" data-editor-target="helpCloseButton"
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2">
+          Got it, let's build
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Draft recovery dialog -->
@@ -179,11 +245,11 @@
       </p>
       <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" data-action="click->editor#startNewDesign"
-          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
           Start new design
         </button>
         <button type="button" data-action="click->editor#continueDraft" data-editor-target="continueButton"
-          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2">
           Continue draft
         </button>
       </div>
@@ -200,11 +266,11 @@
       </p>
       <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" data-action="click->editor#cancelRemoveBlock"
-          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
           Cancel
         </button>
         <button type="button" data-action="click->editor#confirmRemoveBlock" data-editor-target="removeConfirmButton"
-          class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors">
+          class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2">
           Remove block
         </button>
       </div>
@@ -221,15 +287,15 @@
       <label for="save-design-name" class="mt-4 block text-xs font-medium text-gray-700">Design name</label>
       <input type="text" id="save-design-name" data-editor-target="saveNameInput" placeholder="e.g. Spring Sale Newsletter"
         class="mt-1 w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-      <p data-editor-target="saveNameError" class="mt-1 text-xs text-red-600" role="alert" aria-live="assertive"></p>
+      <p data-editor-target="saveNameError" class="mt-1 text-xs text-red-700" role="alert" aria-live="assertive"></p>
 
       <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" data-action="click->editor#cancelSave"
-          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors">
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
           Cancel
         </button>
         <button type="submit"
-          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2">
           Save design
         </button>
       </div>
@@ -241,7 +307,7 @@
        role="dialog" aria-modal="true" aria-labelledby="export-issues-title" aria-describedby="export-issues-description">
     <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
       <div class="flex items-center gap-2">
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
           <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.72-1.36 3.486 0l6.516 11.59c.75 1.334-.213 2.987-1.743 2.987H3.484c-1.53 0-2.493-1.653-1.743-2.987l6.516-11.59zM11 14a1 1 0 10-2 0 1 1 0 002 0zm-1-7a1 1 0 00-1 1v3a1 1 0 002 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
         </span>
         <h2 id="export-issues-title" class="text-lg font-semibold text-gray-900">Fix these before exporting</h2>
@@ -254,7 +320,7 @@
 
       <div class="mt-6 flex justify-end">
         <button type="button" data-action="click->editor#closeExportModal"
-          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2">
           Got it
         </button>
       </div>
@@ -266,7 +332,7 @@
        role="dialog" aria-modal="true" aria-labelledby="export-guidance-title" aria-describedby="export-guidance-description">
     <div class="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
       <div class="flex items-center gap-2">
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
           </svg>
@@ -281,8 +347,34 @@
 
       <div class="mt-6 flex justify-end">
         <button type="button" data-action="click->editor#closeExportGuidance"
-          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2">
           Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved-changes navigation guard: intercepts in-app navigation away
+       from the builder (nav links, "Back to site", etc.) while the current
+       document has changes that haven't been saved to the design library,
+       so edits are never silently discarded. Closing the browser tab or
+       reloading is separately guarded by a native beforeunload prompt,
+       which the browser itself renders and can't be restyled. -->
+  <div data-editor-target="leaveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+       role="dialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-description">
+    <div class="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+      <h2 id="leave-title" class="text-lg font-semibold text-gray-900">Leave without saving?</h2>
+      <p id="leave-description" class="mt-2 text-sm text-gray-600">
+        You have changes that haven't been saved to your design library yet. If you leave now, those changes will be lost from your library.
+      </p>
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="button" data-action="click->editor#cancelLeave" data-editor-target="leaveCancelButton"
+          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+          Stay and keep editing
+        </button>
+        <button type="button" data-action="click->editor#confirmLeave"
+          class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2">
+          Leave anyway
         </button>
       </div>
     </div>
